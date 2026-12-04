@@ -1,9 +1,10 @@
 import { useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import { motion, useInView, AnimatePresence } from "framer-motion"
-import { TrendingUp, Brain, BarChart2, Newspaper, ShoppingCart, Briefcase, ChevronDown, ChevronUp, Menu, X } from "lucide-react"
+import { TrendingUp, Brain, BarChart2, Newspaper, ShoppingCart, Briefcase, ChevronDown, ChevronUp, Sun, Moon } from "lucide-react"
 import { useAuth } from "../context/AuthContext.jsx"
 import { useThemeStore } from "../store/themeStore.js"
+import "./Home.css"
 import TickerTape from "../components/TickerTape.jsx"
 
 const FEATURES = [
@@ -74,7 +75,6 @@ function InView({ children, delay = 0 }) {
 export default function Home() {
   const { isAuthenticated } = useAuth()
   const { theme, toggle: toggleTheme } = useThemeStore()
-  const [menuOpen, setMenuOpen] = useState(false)
   const W = { maxWidth: 1160, margin: "0 auto", padding: "0 1.5rem", width: "100%" }
 
   return (
@@ -82,13 +82,13 @@ export default function Home() {
       <TickerTape />
 
       {/* Navbar */}
-      <header style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(11,16,32,.9)", backdropFilter: "blur(14px)", borderBottom: "1px solid var(--border-lo)" }}>
-        <div style={{ ...W, height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1.5rem" }}>
+      <header className="home-header" style={{ position: "sticky", top: 0, zIndex: 100, background: "var(--surface)", backdropFilter: "blur(14px)", borderBottom: "1px solid var(--border-lo)" }}>
+        <div className="home-header-inner" style={W}>
           <Link to="/" style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: "1.05rem", color: "var(--tx)", textDecoration: "none" }}>
-            <span style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(135deg,#6366F1,#8B5CF6)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: ".85rem" }}></span>
-            Fin<span style={{ color: "#6366F1" }}>Astra</span>
+            <span style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(135deg,#6366F1,#8B5CF6)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: ".85rem" }}><TrendingUp size={17} aria-hidden="true" /></span>
+            <span>Fin<span className="accent">Astra</span></span>
           </Link>
-          <nav style={{ display: "flex", gap: ".15rem" }} aria-label="Main navigation">
+          <nav className="home-nav" aria-label="Main navigation">
             {[["#features","Features"],["#how","How it works"],["#indicators","Indicators"],["#faq","FAQ"]].map(([href,lbl]) => (
               <a key={href} href={href} style={{ fontSize: ".85rem", color: "var(--tx-2)", padding: ".4rem .8rem", borderRadius: "var(--r)", textDecoration: "none", transition: "color .15s" }}
                 onMouseEnter={e => e.currentTarget.style.color = "var(--tx)"}
@@ -97,7 +97,7 @@ export default function Home() {
           </nav>
           <div style={{ display: "flex", alignItems: "center", gap: ".5rem" }}>
             <button onClick={toggleTheme} aria-label="Toggle theme" style={{ background: "none", border: "none", cursor: "pointer", color: "var(--tx-2)", padding: 6, fontSize: "1rem" }}>
-              {theme === "dark" ? "" : ""}
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             {isAuthenticated
               ? <Link to="/app/dashboard" className="btn btn--primary btn--sm">Go to Dashboard</Link>
@@ -110,7 +110,7 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <section style={{ ...W, padding: "5.5rem 1.5rem 4.5rem", display: "grid", gridTemplateColumns: "1fr 420px", gap: "4rem", alignItems: "center" }}>
+      <section className="home-hero" style={{ ...W, paddingBlock: "clamp(2rem, 6vw, 5.5rem)" }}>
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55 }}>
           <Eyebrow> Final Year Engineering Project . D.Y. Patil College of Engineering, Akurdi</Eyebrow>
           <h1 style={{ fontSize: "clamp(2.5rem,5vw,3.8rem)", fontWeight: 800, lineHeight: 1.06, letterSpacing: "-.035em", color: "var(--tx)", marginBottom: "1.25rem" }}>
@@ -169,7 +169,7 @@ export default function Home() {
 
       {/* Stats band */}
       <div style={{ borderTop: "1px solid var(--border-lo)", borderBottom: "1px solid var(--border-lo)", background: "var(--surface)" }}>
-        <div style={{ ...W, display: "grid", gridTemplateColumns: "repeat(4,1fr)" }}>
+        <div style={{ ...W, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 195px),1fr))" }}>
           {[["₹10L","Virtual capital to start"],["4","Technical indicators"],["3","Sentiment classes"],["Zero","Real money at risk"]].map(([v,l],i) => (
             <div key={l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, padding: "1.75rem 1rem", borderRight: i < 3 ? "1px solid var(--border-lo)" : "none" }}>
               <strong style={{ fontSize: "1.8rem", fontWeight: 800, fontFamily: "var(--mono)", color: "var(--tx)", letterSpacing: "-.02em" }}>{v}</strong>
@@ -182,7 +182,7 @@ export default function Home() {
       {/* Features */}
       <section id="features" style={{ ...W, padding: "5.5rem 1.5rem" }}>
         <InView><div style={{ textAlign: "center", marginBottom: "2.5rem" }}><Eyebrow>Platform Modules</Eyebrow><h2 style={{ fontSize: "clamp(1.6rem,3.5vw,2.3rem)", fontWeight: 700, letterSpacing: "-.025em", color: "var(--tx)" }}>Everything you need - risk free.</h2></div></InView>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 250px),1fr))", gap: "1rem" }}>
           {FEATURES.map((f, i) => {
             const Icon = f.icon
             return (
@@ -204,7 +204,7 @@ export default function Home() {
       <section id="how" style={{ background: "var(--surface)", borderTop: "1px solid var(--border-lo)", borderBottom: "1px solid var(--border-lo)" }}>
         <div style={{ ...W, padding: "5rem 1.5rem" }}>
           <InView><div style={{ textAlign: "center", marginBottom: "2.5rem" }}><Eyebrow>Workflow</Eyebrow><h2 style={{ fontSize: "clamp(1.6rem,3.5vw,2.3rem)", fontWeight: 700, letterSpacing: "-.025em", color: "var(--tx)" }}>How it works</h2></div></InView>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 195px),1fr))", gap: "1rem" }}>
             {STEPS.map((s, i) => (
               <InView key={s.n} delay={i * 0.08}>
                 <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", padding: "1.5rem" }}>
@@ -221,7 +221,7 @@ export default function Home() {
       {/* Indicators */}
       <section id="indicators" style={{ ...W, padding: "5.5rem 1.5rem" }}>
         <InView><div style={{ textAlign: "center", marginBottom: "2.5rem" }}><Eyebrow>Technical Analysis</Eyebrow><h2 style={{ fontSize: "clamp(1.6rem,3.5vw,2.3rem)", fontWeight: 700, letterSpacing: "-.025em", color: "var(--tx)" }}>Indicators explained simply</h2></div></InView>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: "1rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 320px),1fr))", gap: "1rem" }}>
           {INDICATORS.map((ind, i) => (
             <InView key={ind.name} delay={i * 0.07}>
               <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", padding: "1.5rem", display: "flex", gap: "1rem" }}>

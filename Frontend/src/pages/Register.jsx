@@ -1,4 +1,6 @@
-﻿import { useState } from "react";
+import { STARTING_CASH } from "../utils/constants.js";
+import { formatINR } from "../utils/formatters.js";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthChart from "../components/AuthChart.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -68,7 +70,7 @@ function Register() {
         navigate("/app/dashboard", { replace: true });
       } else {
         setSubmitError(
-          data.message || "Could not create your account. Please try again.",
+          data.detail || data.message || "Could not create your account. Please try again.",
         );
       }
     } catch (err) {
@@ -87,7 +89,7 @@ function Register() {
         </Link>
         <div className="auth__quote">
           <p>
-            "â‚¹1,00,000 in virtual capital. Zero real risk. Every lesson still
+            "{formatINR(STARTING_CASH, 0)} in virtual capital. Zero real risk. Every lesson still
             counts."
           </p>
           <span>SIGNAL / EDUCATIONAL, NOT FINANCIAL ADVICE</span>
@@ -97,14 +99,14 @@ function Register() {
       <div className="auth__form-side">
         <div className="auth__form-wrap">
           <Link to="/" className="auth__back">
-            â† Back to StockSense
+            ← Back to FinAstra
           </Link>
           <h1>Create your account</h1>
           <p className="auth__sub">
             Get a virtual portfolio and start reading the market today.
           </p>
 
-          {submitError && <div className="auth__banner">{submitError}</div>}
+          {submitError && <div role="alert" className="auth__banner">{submitError}</div>}
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="field">
@@ -174,7 +176,7 @@ function Register() {
               className="btn btn--primary btn--block"
               disabled={submitting}
             >
-              {submitting ? "Creating accountâ€¦" : "Create account"}
+              {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
 

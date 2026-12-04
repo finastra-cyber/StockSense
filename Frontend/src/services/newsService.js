@@ -1,7 +1,8 @@
 /**
  * News & sentiment service
  * GET /api/news?symbol=...
- * GET /api/news/sentiment/summary
+ * GET /api/news/{symbol}
+ * GET /api/news/sentiment/summary?symbol=
  */
 import api from './api.js'
 import { getNews, getSentimentSummary } from '../mocks/news.js'
@@ -14,7 +15,11 @@ export async function fetchNews(symbol = null) {
     await delay(350)
     return getNews(symbol)
   }
-  const res = await api.get('/api/news', { params: symbol ? { symbol } : {} })
+  if (symbol) {
+    const res = await api.get(`/api/news/${symbol}`)
+    return res.data
+  }
+  const res = await api.get('/api/news', { params: {} })
   return res.data
 }
 

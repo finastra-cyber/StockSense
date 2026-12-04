@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import AuthChart from "../components/AuthChart.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -55,7 +55,7 @@ function Login() {
         login(data.user);
         navigate(from, { replace: true });
       } else {
-        setSubmitError(data.message || "Login failed. Check your credentials.");
+        setSubmitError(data.detail || data.message || "Login failed. Check your credentials.");
       }
     } catch (err) {
       setSubmitError(
@@ -85,14 +85,14 @@ function Login() {
       <div className="auth__form-side">
         <div className="auth__form-wrap">
           <Link to="/" className="auth__back">
-            â† Back to StockSense
+            ← Back to FinAstra
           </Link>
           <h1>Welcome back</h1>
           <p className="auth__sub">
             Log in to pick up your portfolio where you left it.
           </p>
 
-          {submitError && <div className="auth__banner">{submitError}</div>}
+          {submitError && <div role="alert" className="auth__banner">{submitError}</div>}
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="field">
@@ -118,7 +118,7 @@ function Login() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                placeholder="Enter your password"
                 value={form.password}
                 onChange={handleChange}
               />
@@ -128,11 +128,7 @@ function Login() {
             </div>
 
             <div className="field-row">
-              <label className="checkbox">
-                <input type="checkbox" name="remember" />
-                Remember me
-              </label>
-              <Link to="/register" className="link-muted">
+              <Link to="/forgot-password" className="link-muted">
                 Forgot password?
               </Link>
             </div>
@@ -142,7 +138,7 @@ function Login() {
               className="btn btn--primary btn--block"
               disabled={submitting}
             >
-              {submitting ? "Logging inâ€¦" : "Log in"}
+              {submitting ? "Logging in…" : "Log in"}
             </button>
           </form>
 

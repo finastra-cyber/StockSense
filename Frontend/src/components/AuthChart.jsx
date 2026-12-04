@@ -2,8 +2,8 @@ function AuthChart() {
   return (
     <svg
       className="auth__chart"
-      viewBox="0 0 400 520"
-      preserveAspectRatio="xMidYMid slice"
+      viewBox="0 80 400 360"
+      preserveAspectRatio="none"
       aria-hidden="true"
     >
       <defs>
@@ -13,7 +13,7 @@ function AuthChart() {
         </linearGradient>
       </defs>
 
-      <g stroke="#1e2830" strokeWidth="1">
+      <g stroke="var(--border)" strokeWidth="1">
         <line x1="0" y1="120" x2="400" y2="120" />
         <line x1="0" y1="220" x2="400" y2="220" />
         <line x1="0" y1="320" x2="400" y2="320" />

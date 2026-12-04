@@ -10,7 +10,6 @@ import { STOCKS, INDICES, generateOHLCV, searchStocks } from '../mocks/stocks.js
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false'
 const delay = (ms = 400) => new Promise(r => setTimeout(r, ms))
 
-/** Enrich stock with current price info */
 function enrichStock(stock) {
   const candles = generateOHLCV(stock.basePrice, 2, stock.symbol.charCodeAt(0))
   const prev  = candles[candles.length - 2]?.close ?? stock.basePrice

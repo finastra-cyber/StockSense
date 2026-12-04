@@ -1,7 +1,8 @@
 /**
  * Stock detail service
- * GET /api/stocks/:symbol
+ * GET /api/stocks/:symbol          — quote + detail
  * GET /api/stocks/:symbol/history?tf=1D|1W|1M|3M|1Y|ALL
+ * GET /api/stocks/:symbol/indicators?tf=
  */
 import api from './api.js'
 import { getStock, generateOHLCV } from '../mocks/stocks.js'
@@ -49,5 +50,19 @@ export async function fetchStockHistory(symbol, timeframe = '1M') {
     return allCandles.slice(-days)
   }
   const res = await api.get(`/api/stocks/${symbol}/history`, { params: { tf: timeframe } })
+  return res.data
+}
+
+export async function fetchStockIndicators(symbol, timeframe = '3M') {
+  if (USE_MOCKS) {
+    // Compute client-side from mock candles
+    const { computeAllIndicators } = await import('../utils/indicators.js')
+    const stock = getStock(symbol)
+    if (!stock) return null
+    const days = TF_DAYS[timeframe] ?? 90
+    const candles = generateOHLCV(stock.basePrice, 730, stock.symbol.charCodeAt(0) + 1).slice(-days)
+    return computeAllIndicators(candles)
+  }
+  const res = await api.get(`/api/stocks/${symbol}/indicators`, { params: { tf: timeframe } })
   return res.data
 }

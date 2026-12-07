@@ -12,7 +12,7 @@ build/
 .DS_Store
 *.log
 
-# Model caches â€” FinBERT downloads ~400 MB
+# Model caches — FinBERT downloads ~400 MB
 ~/.cache/huggingface/
 .cache/
 transformers_cache/
@@ -20,3 +20,5 @@ transformers_cache/
 # IDE
 .vscode/
 .idea/
+
+.runtime/

@@ -18,6 +18,7 @@ export default function TickerTape() {
   const row = [...SYMBOLS, ...SYMBOLS]
   return (
     <div className="ticker" role="presentation" aria-hidden="true">
+      <strong className="ticker-example">Sample prices</strong>
       <div className="ticker__track">
         {row.map((s, i) => (
           <span className="ticker__item" key={i}>

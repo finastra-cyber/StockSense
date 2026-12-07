@@ -12,6 +12,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
 
+const MarketDesk = lazy(() => import('./pages/MarketDesk.jsx'))
 const Dashboard    = lazy(() => import('./features/dashboard/Dashboard.jsx'))
 const Markets      = lazy(() => import('./features/markets/Markets.jsx'))
 const StockDetail  = lazy(() => import('./features/stocks/StockDetail.jsx'))
@@ -40,9 +41,10 @@ export default function AppNew() {
         <Route path="/register"      element={<GuestRoute><Register /></GuestRoute>} />
         <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
 
+        <Route path="/app/dashboard" element={<ProtectedRoute><Suspense fallback={FB}><MarketDesk /></Suspense></ProtectedRoute>} />
         <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<Navigate to="/app/dashboard" replace />} />
-          <Route path="dashboard"      element={<Suspense fallback={FB}><Dashboard /></Suspense>} />
+          <Route path="practice"      element={<Suspense fallback={FB}><Dashboard /></Suspense>} />
           <Route path="markets"        element={<Suspense fallback={FB}><Markets /></Suspense>} />
           <Route path="stocks/:symbol" element={<Suspense fallback={FB}><StockDetail /></Suspense>} />
           <Route path="trade"          element={<Suspense fallback={FB}><Trade /></Suspense>} />

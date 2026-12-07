@@ -50,12 +50,14 @@ def fetch_newsapi(company: str, ticker: str, page_size: int = 10) -> list[dict]:
     if not settings.news_api_key:
         return []
     display = ticker.upper().replace(".NS", "")
-    query = f"{company} OR {display} stock India"
+    company_name = re.sub(r"\s+(Ltd\.?|Limited)$", "", company, flags=re.IGNORECASE)
+    query = company_name or display
     try:
         r = requests.get(
             NEWSAPI_URL,
-            params={"q": query, "language": "en", "sortBy": "publishedAt",
-                    "pageSize": page_size, "apiKey": settings.news_api_key},
+            params={"q": query, "searchIn": "title", "language": "en", "sortBy": "publishedAt",
+                    "pageSize": page_size},
+            headers={"X-Api-Key": settings.news_api_key},
             timeout=8,
         )
         if r.status_code != 200:
@@ -79,7 +81,7 @@ def fetch_newsapi(company: str, ticker: str, page_size: int = 10) -> list[dict]:
             })
         return results
     except Exception as exc:
-        logger.warning("NewsAPI fetch failed for %s: %s", display, exc)
+        logger.warning("NewsAPI fetch failed for %s (%s)", display, type(exc).__name__)
         return []
 
 
@@ -88,7 +90,9 @@ def fetch_gnews_rss(company: str, ticker: str, limit: int = 10) -> list[dict]:
     query = re.sub(r"[^\w\s&]", "", f"{display} {company.split()[0]}").replace(" ", "+")
     url = GNEWS_RSS.format(query=query)
     try:
-        feed = feedparser.parse(url)
+        response = requests.get(url, timeout=8)
+        response.raise_for_status()
+        feed = feedparser.parse(response.content)
         results = []
         for entry in feed.entries[:limit]:
             title = (entry.get("title") or "").strip()
@@ -119,7 +123,7 @@ def fetch_and_store(symbol: str, db) -> list:
 
     cached = cache_get(news_cache, symbol)
     if cached is not None:
-        return cached
+        return db.query(NewsArticle).filter(NewsArticle.id.in_(cached)).order_by(NewsArticle.published_at.desc()).all()
 
     # Look up company name
     from app.db.models.stock import Stock
@@ -170,5 +174,5 @@ def fetch_and_store(symbol: str, db) -> list:
     except Exception:
         db.rollback()
 
-    cache_set(news_cache, symbol, stored)
+    cache_set(news_cache, symbol, [article.id for article in stored])
     return stored

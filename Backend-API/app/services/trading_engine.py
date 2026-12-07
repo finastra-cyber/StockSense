@@ -2,6 +2,7 @@
 Paper Trading Engine — implements Algorithm 2 from the project spec.
 All DB mutations wrapped in a single atomic transaction with row-level lock.
 """
+import json
 import logging
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.db.models.portfolio import Portfolio, Holding, Transaction, EquitySnapshot, SideEnum
 from app.db.models.notification import Notification
-from app.db.models.stock import Stock
+from app.db.models.stock import Stock, PriceCache
 from app.services.market_data import fetch_quote, get_market_status
 from app.core.config import get_settings
 
@@ -72,10 +73,13 @@ def execute_order(user_id: int, symbol: str, side: str, quantity: int, db: Sessi
     if not stock:
         raise TradingError(f'Symbol "{display}" not found in the trading universe')
 
+    if not stock.active or stock.is_index or stock.exchange != "NSE":
+        raise TradingError("This INR account supports NSE equities only")
+
     # --- Fetch server-side price ---
     yf_sym = stock.symbol
     quote = fetch_quote(yf_sym)
-    if not quote or not quote.get("price"):
+    if not quote or quote.get("stale") or not quote.get("price"):
         raise TradingError(f"Cannot fetch live price for {display}. Please try again.")
 
     raw_price = float(quote["price"])
@@ -99,6 +103,8 @@ def execute_order(user_id: int, symbol: str, side: str, quantity: int, db: Sessi
             _dialect = db.get_bind().dialect.name
         except Exception:
             _dialect = "sqlite"
+        if _dialect == "sqlite":
+            db.execute(text("BEGIN IMMEDIATE"))
         if _dialect == "mysql":
             db.execute(text("SELECT id FROM portfolios WHERE user_id = :uid FOR UPDATE"), {"uid": user_id})
         portfolio = db.query(Portfolio).filter_by(user_id=user_id).first()
@@ -182,10 +188,17 @@ def execute_order(user_id: int, symbol: str, side: str, quantity: int, db: Sessi
         db.add(tx)
 
         # Equity snapshot
-        holdings_value = sum(
-            float(h.quantity) * float(h.avg_buy_price)
-            for h in db.query(Holding).filter_by(portfolio_id=portfolio.id).all()
-        )
+        holdings_rows = db.query(Holding).filter_by(portfolio_id=portfolio.id).all()
+        symbols = {h.symbol for h in holdings_rows}
+        cached = db.query(PriceCache).filter(PriceCache.interval == "quote",
+            PriceCache.symbol.in_(symbols | {s + ".NS" for s in symbols})).order_by(PriceCache.fetched_at)
+        prices = {}
+        for row in cached:
+            price = json.loads(row.payload).get("price")
+            if price:
+                prices[_display_sym(row.symbol)] = float(price)
+        prices[display] = raw_price
+        holdings_value = sum(h.quantity * prices.get(h.symbol, float(h.avg_buy_price)) for h in holdings_rows)
         snap = EquitySnapshot(
             portfolio_id=portfolio.id,
             snapshot_date=datetime.now(timezone.utc),
@@ -270,6 +283,8 @@ def get_portfolio_summary(user_id: int, db: Session) -> dict:
             "qty":      h.quantity,
             "avgPrice": avg,
             "price":    live_price,
+            "valuation_source": ("cost basis" if not quote or not quote.get("price") else
+                                 "cached price" if quote.get("stale") else "market price"),
             "value":    round(val, 2),
             "pnl":      round(pnl, 2),
             "pnlPct":   round(pnl_pct, 2),

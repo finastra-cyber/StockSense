@@ -96,7 +96,7 @@ export default function AppLayout() {
       {/* Brand */}
       <div className="sidebar__brand-wrap">
         <Link to="/app/dashboard" className="sidebar__brand">
-          <span className="sidebar__brand-icon"></span>
+          <span className="sidebar__brand-icon"><TrendingUp size={18} aria-hidden="true" /></span>
           {(!collapsed || mobile) && (
             <span>Fin<span style={{ color: 'var(--accent)' }}>Astra</span></span>
           )}
@@ -300,7 +300,7 @@ export default function AppLayout() {
           <div className="edu-banner">
             <AlertCircle size={14} aria-hidden="true" />
             <span>
-              FinAstra is an <strong>educational tool</strong>. All signals are illustrative.
+              <strong>Practice mode.</strong> Prices and trades on these screens are simulated. <Link to="/app/dashboard">Open your market account</Link>.
               This is <strong>not investment advice</strong>. No real orders are placed.
             </span>
             <button className="edu-banner__close" onClick={dismissEdu} aria-label="Dismiss banner">

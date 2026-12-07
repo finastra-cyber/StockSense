@@ -61,7 +61,8 @@ async def get_quote(symbol: str, db: Session = Depends(get_db)):
     if not quote:
         raise HTTPException(status_code=503, detail="Price data unavailable")
     return {**quote, "symbol": stock.display_symbol, "name": stock.company_name,
-            "sector": stock.sector, "exchange": stock.exchange}
+            "sector": stock.sector, "exchange": stock.exchange,
+            "tradable": stock.active and not stock.is_index and stock.exchange == "NSE"}
 
 
 @router.get("/{symbol}/history")

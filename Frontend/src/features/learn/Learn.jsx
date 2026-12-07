@@ -1,4 +1,6 @@
-﻿import { useState } from 'react'
+import api from '../../services/api.js'
+import toast from 'react-hot-toast'
+import { useEffect, useState } from 'react'
 
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -502,11 +504,14 @@ export default function Learn() {
 
   useDocTitle('Learn Hub')
 
-  const [completed, setCompleted] = useState(() => {
-
-    try { return JSON.parse(localStorage.getItem('fin_lessons') || '[]') } catch { return [] }
-
-  })
+  const [completed, setCompleted] = useState([])
+  useEffect(() => {
+    let active = true
+    api.get('/api/learn/progress').then(({data}) => {
+      if (active) setCompleted(data.map(row => row.lesson_slug))
+    }).catch(() => { if (active) toast.error('Lesson progress unavailable') })
+    return () => { active = false }
+  }, [])
 
   const [active, setActive] = useState(null)
 
@@ -514,19 +519,13 @@ export default function Learn() {
 
 
 
-  function markComplete(id) {
-
+  async function markComplete(id) {
     if (completed.includes(id)) return
-
-    const next = [...completed, id]
-
-    setCompleted(next)
-
-    localStorage.setItem('fin_lessons', JSON.stringify(next))
-
+    try {
+      await api.post('/api/learn/progress', { lesson_slug: id })
+      setCompleted(previous => [...new Set([...previous, id])])
+    } catch { toast.error('Could not save lesson progress') }
   }
-
-
 
   const tags = ['All', 'Basics', 'Indicator', 'AI']
 

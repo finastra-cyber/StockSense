@@ -26,6 +26,7 @@ def _article_out(art: NewsArticle) -> dict:
         "id":          art.id,
         "symbol":      art.symbol,
         "headline":    art.title,
+        "sentiment_available": bool(sent.get("available")),
         "source":      art.source,
         "url":         art.url,
         "summary":     art.description,
@@ -42,6 +43,7 @@ def _enrich_from_db(articles: list, db: Session) -> list:
         if not hasattr(art, "sentiment") or art.sentiment is None:
             sr = db.query(SentimentResult).filter_by(article_id=art.id).first()
             art.sentiment = {
+                "available": bool(sr and sr.model_version == "ProsusAI/finbert"),
                 "label": sr.label.value if sr else "neutral",
                 "score": float(sr.score) if sr else 0.0,
                 "p_pos": float(sr.p_pos) if sr else 0.0,
@@ -99,7 +101,7 @@ async def news_for_symbol(
         existing = await run_in_threadpool(fetch_and_store, disp, db)
         existing = await run_in_threadpool(score_and_store, existing, db)
     else:
-        existing = _enrich_from_db(existing, db)
+        existing = await run_in_threadpool(score_and_store, existing, db)
     return [_article_out(a) for a in existing[: limit]]
 
 

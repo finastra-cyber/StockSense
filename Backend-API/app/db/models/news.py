@@ -16,7 +16,7 @@ class NewsArticle(Base):
     symbol = Column(String(32), nullable=True, index=True)
     title = Column(String(512), nullable=False)
     source = Column(String(128), nullable=True)
-    url = Column(String(1024), nullable=False, unique=True)
+    url = Column(String(1024), nullable=False)
     url_hash = Column(String(64), nullable=False, unique=True, index=True)
     description = Column(Text, nullable=True)
     published_at = Column(DateTime, nullable=True, index=True)

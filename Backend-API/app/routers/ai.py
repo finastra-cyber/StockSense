@@ -84,3 +84,36 @@ async def insights(
     db: Session = Depends(get_db),
 ):
     return await all_recs(signal=signal, limit=limit, db=db)
+
+@router.get("/historical/{symbol}")
+def historical(symbol: str, db: Session = Depends(get_db)):
+    from datetime import timezone
+    from app.ml.historical import evaluate
+    from app.core.config import get_settings
+    stock = db.query(Stock).filter_by(display_symbol=symbol.upper()).first()
+    if not stock:
+        raise HTTPException(404, "Unknown stock symbol")
+    articles = db.query(NewsArticle.published_at, NewsArticle.title, SentimentResult.score).join(
+        SentimentResult, SentimentResult.article_id == NewsArticle.id
+    ).filter(NewsArticle.symbol == stock.display_symbol, NewsArticle.published_at.isnot(None),
+             SentimentResult.model_version == "ProsusAI/finbert").all()
+    scores = [(date.replace(tzinfo=timezone.utc).timestamp(), float(score)) for date, title, score in articles]
+    try:
+        candles = fetch_history(stock.symbol, "1Y")
+        cost = get_settings().slippage_pct
+        result = evaluate(candles, scores, cost)
+        result["finbert_articles"] = len(scores)
+        if articles:
+            try:
+                from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+            except ImportError:
+                return result
+            analyzer = SentimentIntensityAnalyzer()
+            baseline = [(stamp, analyzer.polarity_scores(title)["compound"])
+                        for (stamp, _), (_, title, _) in zip(scores, articles)]
+            comparison = evaluate(candles, baseline, cost)
+            result["vader_baseline"] = {key: comparison[key] for key in
+                                        ("evaluated", "accuracy", "macro_f1", "strategy_return")}
+        return result
+    except ValueError as exc:
+        raise HTTPException(503, str(exc)) from exc

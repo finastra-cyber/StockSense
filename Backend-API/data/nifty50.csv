@@ -1,0 +1,59 @@
+symbol,display_symbol,company_name,sector,exchange,is_index
+RELIANCE.NS,RELIANCE,Reliance Industries Ltd,Energy,NSE,0
+TCS.NS,TCS,Tata Consultancy Services Ltd,IT,NSE,0
+HDFCBANK.NS,HDFCBANK,HDFC Bank Ltd,Banking,NSE,0
+INFY.NS,INFY,Infosys Ltd,IT,NSE,0
+ICICIBANK.NS,ICICIBANK,ICICI Bank Ltd,Banking,NSE,0
+HINDUNILVR.NS,HINDUNILVR,Hindustan Unilever Ltd,FMCG,NSE,0
+ITC.NS,ITC,ITC Ltd,FMCG,NSE,0
+SBIN.NS,SBIN,State Bank of India,Banking,NSE,0
+BHARTIARTL.NS,BHARTIARTL,Bharti Airtel Ltd,Telecom,NSE,0
+KOTAKBANK.NS,KOTAKBANK,Kotak Mahindra Bank Ltd,Banking,NSE,0
+LT.NS,LT,Larsen & Toubro Ltd,Infrastructure,NSE,0
+AXISBANK.NS,AXISBANK,Axis Bank Ltd,Banking,NSE,0
+ASIANPAINT.NS,ASIANPAINT,Asian Paints Ltd,FMCG,NSE,0
+MARUTI.NS,MARUTI,Maruti Suzuki India Ltd,Auto,NSE,0
+SUNPHARMA.NS,SUNPHARMA,Sun Pharmaceutical Industries Ltd,Pharma,NSE,0
+TITAN.NS,TITAN,Titan Company Ltd,FMCG,NSE,0
+ULTRACEMCO.NS,ULTRACEMCO,UltraTech Cement Ltd,Infrastructure,NSE,0
+BAJFINANCE.NS,BAJFINANCE,Bajaj Finance Ltd,Finance,NSE,0
+NESTLEIND.NS,NESTLEIND,Nestle India Ltd,FMCG,NSE,0
+WIPRO.NS,WIPRO,Wipro Ltd,IT,NSE,0
+HCLTECH.NS,HCLTECH,HCL Technologies Ltd,IT,NSE,0
+TATAMOTORS.NS,TATAMOTORS,Tata Motors Ltd,Auto,NSE,0
+DRREDDY.NS,DRREDDY,Dr Reddy's Laboratories Ltd,Pharma,NSE,0
+ADANIENT.NS,ADANIENT,Adani Enterprises Ltd,Infrastructure,NSE,0
+ONGC.NS,ONGC,Oil & Natural Gas Corporation Ltd,Energy,NSE,0
+NTPC.NS,NTPC,NTPC Ltd,Energy,NSE,0
+POWERGRID.NS,POWERGRID,Power Grid Corporation of India Ltd,Energy,NSE,0
+M&M.NS,M&M,Mahindra & Mahindra Ltd,Auto,NSE,0
+BAJAJFINSV.NS,BAJAJFINSV,Bajaj Finserv Ltd,Finance,NSE,0
+INDUSINDBK.NS,INDUSINDBK,IndusInd Bank Ltd,Banking,NSE,0
+TATASTEEL.NS,TATASTEEL,Tata Steel Ltd,Metal,NSE,0
+HINDALCO.NS,HINDALCO,Hindalco Industries Ltd,Metal,NSE,0
+JSWSTEEL.NS,JSWSTEEL,JSW Steel Ltd,Metal,NSE,0
+GRASIM.NS,GRASIM,Grasim Industries Ltd,Infrastructure,NSE,0
+COALINDIA.NS,COALINDIA,Coal India Ltd,Energy,NSE,0
+BPCL.NS,BPCL,Bharat Petroleum Corporation Ltd,Energy,NSE,0
+DIVISLAB.NS,DIVISLAB,Divi's Laboratories Ltd,Pharma,NSE,0
+CIPLA.NS,CIPLA,Cipla Ltd,Pharma,NSE,0
+EICHERMOT.NS,EICHERMOT,Eicher Motors Ltd,Auto,NSE,0
+TATACONSUM.NS,TATACONSUM,Tata Consumer Products Ltd,FMCG,NSE,0
+SBILIFE.NS,SBILIFE,SBI Life Insurance Company Ltd,Finance,NSE,0
+APOLLOHOSP.NS,APOLLOHOSP,Apollo Hospitals Enterprise Ltd,Healthcare,NSE,0
+TECHM.NS,TECHM,Tech Mahindra Ltd,IT,NSE,0
+BRITANNIA.NS,BRITANNIA,Britannia Industries Ltd,FMCG,NSE,0
+HDFCLIFE.NS,HDFCLIFE,HDFC Life Insurance Company Ltd,Finance,NSE,0
+BAJAJ-AUTO.NS,BAJAJ-AUTO,Bajaj Auto Ltd,Auto,NSE,0
+HEROMOTOCO.NS,HEROMOTOCO,Hero MotoCorp Ltd,Auto,NSE,0
+UPL.NS,UPL,UPL Ltd,Chemicals,NSE,0
+SHREECEM.NS,SHREECEM,Shree Cement Ltd,Infrastructure,NSE,0
+ADANIPORTS.NS,ADANIPORTS,Adani Ports and Special Economic Zone Ltd,Infrastructure,NSE,0
+^NSEI,NIFTY50,Nifty 50 Index,,NSE,1
+^BSESN,SENSEX,BSE Sensex Index,,BSE,1
+^NSEBANK,BANKNIFTY,Nifty Bank Index,,NSE,1
+AAPL,AAPL,Apple Inc,Technology,NASDAQ,0
+MSFT,MSFT,Microsoft Corporation,Technology,NASDAQ,0
+GOOGL,GOOGL,Alphabet Inc,Technology,NASDAQ,0
+AMZN,AMZN,Amazon.com Inc,Technology,NASDAQ,0
+TSLA,TSLA,Tesla Inc,Auto,NASDAQ,0

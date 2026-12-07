@@ -1,0 +1,22 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.log
+
+# Model caches — FinBERT downloads ~400 MB
+~/.cache/huggingface/
+.cache/
+transformers_cache/
+
+# IDE
+.vscode/
+.idea/

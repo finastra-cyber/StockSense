@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AuthChart from '../components/AuthChart.jsx'
 import { useDocTitle } from '../hooks/useDocTitle.js'
@@ -6,24 +5,6 @@ import './Auth.css'
 
 export default function ForgotPassword() {
   useDocTitle('Forgot Password')
-  const [email,    setEmail]    = useState('')
-  const [error,    setError]    = useState('')
-  const [sent,     setSent]     = useState(false)
-  const [loading,  setLoading]  = useState(false)
-
-  async function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
-    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) {
-      setError('Enter a valid email address.')
-      return
-    }
-    setLoading(true)
-    await new Promise(r => setTimeout(r, 1000)) // mock
-    setLoading(false)
-    setSent(true)
-  }
-
   return (
     <div className="auth">
       <div className="auth__panel">
@@ -39,40 +20,10 @@ export default function ForgotPassword() {
       <div className="auth__form-side">
         <div className="auth__form-wrap">
           <Link to="/login" className="auth__back">← Back to login</Link>
-          {sent ? (
-            <>
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>📬</div>
-              <h1>Check your inbox</h1>
-              <p className="auth__sub">
-                If an account exists for <strong>{email}</strong>, you'll receive a password reset link shortly.
-              </p>
-              <Link to="/login" className="btn btn--primary btn--block" style={{ marginTop: '1.5rem' }}>
-                Back to login
-              </Link>
-            </>
-          ) : (
-            <>
-              <h1>Forgot password?</h1>
-              <p className="auth__sub">Enter your email and we'll send you a reset link.</p>
-              {error && <div className="auth__banner" style={{ marginBottom: '1rem' }}>{error}</div>}
-              <form className="auth-form" onSubmit={handleSubmit} noValidate>
-                <div className="field">
-                  <label htmlFor="email">Email address</label>
-                  <input
-                    id="email" type="email" autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email} onChange={e => { setEmail(e.target.value); setError('') }}
-                  />
-                </div>
-                <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
-                  {loading ? 'Sending…' : 'Send reset link'}
-                </button>
-              </form>
-              <div className="auth__switch">
-                <Link to="/login" className="link-muted">Back to login</Link>
-              </div>
-            </>
-          )}
+          <h1>Forgot password?</h1>
+          <p className="auth__sub">
+            Password reset emails are unavailable in this demo. Return to login to try your password again.
+          </p>
         </div>
       </div>
     </div>

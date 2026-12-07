@@ -1,7 +1,7 @@
 /**
  * AI recommendation service
  * GET /api/ai/recommendation/:symbol
- * GET /api/ai/recommendations (all tracked)
+ * GET /api/ai/recommendations
  */
 import api from './api.js'
 import { getAISignal, getAllSignals } from '../mocks/aiSignals.js'
@@ -15,6 +15,8 @@ export async function fetchRecommendation(symbol) {
     return getAISignal(symbol)
   }
   const res = await api.get(`/api/ai/recommendation/${symbol}`)
+  // Backend returns { buy, hold, sell, signal, confidence, reasoning, ... }
+  // shape matches mock — no adapter needed
   return res.data
 }
 

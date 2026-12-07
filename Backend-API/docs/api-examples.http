@@ -1,0 +1,291 @@
+### FinAstra API — HTTP examples (VSCode REST Client / Thunder Client)
+### Base URL: http://localhost:8080
+
+@base = http://localhost:8080/api
+@token = PASTE_JWT_TOKEN_HERE
+
+# ──────────────────────────────────────────────
+# AUTH
+# ──────────────────────────────────────────────
+
+### Sign up
+POST {{base}}/auth/signUp
+Content-Type: application/json
+
+{
+  "username": "Lightning",
+  "email": "lightning@example.com",
+  "password": "password123"
+}
+
+###
+
+### Login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "lightning@example.com",
+  "password": "password123"
+}
+
+###
+
+### Verify session (cookie-based)
+GET {{base}}/auth/verify
+
+###
+
+### Logout
+POST {{base}}/auth/logout
+
+###
+
+### Forgot password
+POST {{base}}/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "lightning@example.com" }
+
+###
+
+# ──────────────────────────────────────────────
+# MARKETS
+# ──────────────────────────────────────────────
+
+### Get indices
+GET {{base}}/markets/indices
+
+###
+
+### Get all stocks
+GET {{base}}/markets/stocks
+
+###
+
+### Search stocks
+GET {{base}}/markets/search?q=reliance
+
+###
+
+### Market overview
+GET {{base}}/markets/overview
+
+###
+
+# ──────────────────────────────────────────────
+# STOCKS
+# ──────────────────────────────────────────────
+
+### Stock detail / quote
+GET {{base}}/stocks/RELIANCE
+
+###
+
+### Stock history (1 month daily)
+GET {{base}}/stocks/RELIANCE/history?tf=1M
+
+###
+
+### Stock history (1 year)
+GET {{base}}/stocks/TCS/history?tf=1Y
+
+###
+
+### Technical indicators
+GET {{base}}/stocks/RELIANCE/indicators?tf=3M
+
+###
+
+# ──────────────────────────────────────────────
+# NEWS & SENTIMENT
+# ──────────────────────────────────────────────
+
+### News for symbol
+GET {{base}}/news/RELIANCE
+
+###
+
+### All news (paginated)
+GET {{base}}/news?symbol=TCS&page=1&limit=10
+
+###
+
+### Sentiment summary
+GET {{base}}/news/sentiment/summary?symbol=RELIANCE
+
+###
+
+### Refresh news (authenticated)
+POST {{base}}/news/refresh/RELIANCE
+Authorization: Bearer {{token}}
+
+###
+
+# ──────────────────────────────────────────────
+# AI RECOMMENDATIONS
+# ──────────────────────────────────────────────
+
+### Single recommendation
+GET {{base}}/ai/recommendation/RELIANCE
+
+###
+
+### All recommendations
+GET {{base}}/ai/recommendations?limit=10
+
+###
+
+### Insights filtered by signal
+GET {{base}}/ai/insights?signal=BUY&limit=5
+
+###
+
+# ──────────────────────────────────────────────
+# PAPER TRADING
+# ──────────────────────────────────────────────
+
+### Place buy order
+POST {{base}}/trade/order
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "symbol": "RELIANCE",
+  "side": "BUY",
+  "quantity": 5,
+  "order_type": "MARKET"
+}
+
+###
+
+### Place sell order
+POST {{base}}/trade/order
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "symbol": "RELIANCE",
+  "side": "SELL",
+  "quantity": 2,
+  "order_type": "MARKET"
+}
+
+###
+
+### Estimate order
+POST {{base}}/trade/estimate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "symbol": "TCS",
+  "side": "BUY",
+  "quantity": 3
+}
+
+###
+
+### Live trade quote
+GET {{base}}/trade/quote/RELIANCE
+Authorization: Bearer {{token}}
+
+###
+
+# ──────────────────────────────────────────────
+# PORTFOLIO
+# ──────────────────────────────────────────────
+
+### Portfolio summary
+GET {{base}}/portfolio
+Authorization: Bearer {{token}}
+
+###
+
+### Portfolio performance
+GET {{base}}/portfolio/performance?range=3M
+Authorization: Bearer {{token}}
+
+###
+
+### Sector allocation
+GET {{base}}/portfolio/allocation
+Authorization: Bearer {{token}}
+
+###
+
+### Transaction history
+GET {{base}}/transactions?page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### Export transactions CSV
+GET {{base}}/transactions/export
+Authorization: Bearer {{token}}
+
+###
+
+### Reset account
+POST {{base}}/account/reset
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "confirm": true }
+
+###
+
+# ──────────────────────────────────────────────
+# WATCHLIST
+# ──────────────────────────────────────────────
+
+### Get watchlist
+GET {{base}}/watchlist
+Authorization: Bearer {{token}}
+
+###
+
+### Add to watchlist
+POST {{base}}/watchlist
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "symbol": "TCS" }
+
+###
+
+### Remove from watchlist
+DELETE {{base}}/watchlist/TCS
+Authorization: Bearer {{token}}
+
+###
+
+# ──────────────────────────────────────────────
+# LEARN / NOTIFICATIONS / HEALTH
+# ──────────────────────────────────────────────
+
+### Get learning progress
+GET {{base}}/learn/progress
+Authorization: Bearer {{token}}
+
+###
+
+### Mark lesson complete
+POST {{base}}/learn/progress
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "lesson_slug": "rsi" }
+
+###
+
+### Notifications
+GET {{base}}/notifications
+Authorization: Bearer {{token}}
+
+###
+
+### Health check
+GET {{base}}/health
+
+###

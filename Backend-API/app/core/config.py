@@ -43,6 +43,13 @@ class Settings(BaseSettings):
     finnhub_api_key: str = ""
     alpha_vantage_key: str = ""
 
+    smtp_host: str = ""
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    frontend_origin: str = "http://127.0.0.1:5180"
+
     # CORS
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
@@ -79,6 +86,10 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     def warn_weak_secret(self):
+        if self.environment.lower() == "production" and (
+            len(self.jwt_secret) < 32 or self.jwt_secret == type(self).model_fields["jwt_secret"].default
+        ):
+            raise ValueError("Production requires a unique JWT_SECRET of at least 32 characters")
         if len(self.jwt_secret) < 32:
             logger.warning(
                 "JWT_SECRET is shorter than 32 characters. "

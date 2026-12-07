@@ -12,6 +12,7 @@ from app.core.cache import (
     cache_get, cache_set, quotes_cache, daily_cache,
     intraday_cache, info_cache, indices_cache,
 )
+from app.services.alpha_daily import daily_bars
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -72,11 +73,27 @@ def get_market_status() -> str:
         return "CLOSED"
     h, m = now.hour, now.minute
     mins = h * 60 + m
-    if 555 <= mins <= 915:   # 9:15–15:15
+    if 555 <= mins < 930:   # 9:15–15:15
         return "OPEN"
     if 540 <= mins < 555:    # 9:00–9:15
         return "PRE"
     return "CLOSED"
+
+
+def _alternate_quote(symbol):
+    rows = daily_bars(_normalize_symbol(symbol))
+    if len(rows) < 2:
+        return _serve_stale(symbol)
+    last, prior = rows[-1], rows[-2]
+    price, prev = last["close"], prior["close"]
+    stamp = datetime.fromtimestamp(last["time"], timezone.utc)
+    quote = {**last, "symbol": symbol.upper(), "price": price, "prevClose": prev,
+             "change": round(price-prev, 2), "changePct": round((price/prev-1)*100, 2),
+             "asOf": stamp.isoformat(), "provider": "Alpha Vantage", "delayed": True,
+             "stale": (datetime.now(timezone.utc)-stamp).days > 7, "market_status": get_market_status()}
+    cache_set(quotes_cache, _normalize_symbol(symbol), quote)
+    _save_price_cache(symbol, "quote", quote)
+    return quote
 
 
 def fetch_quote(symbol: str) -> Optional[dict]:
@@ -87,11 +104,11 @@ def fetch_quote(symbol: str) -> Optional[dict]:
         return cached
     try:
         ticker = yf.Ticker(ns)
-        hist = ticker.history(period="2d", interval="1d", auto_adjust=True)
+        hist = ticker.history(period="5d", interval="1d", auto_adjust=True)
         if hist.empty:
             hist = ticker.history(period="5d", interval="1d", auto_adjust=True)
         if hist.empty:
-            return _serve_stale(symbol)
+            return _alternate_quote(symbol)
 
         latest = hist.iloc[-1]
         prev = hist.iloc[-2] if len(hist) >= 2 else latest
@@ -113,6 +130,9 @@ def fetch_quote(symbol: str) -> Optional[dict]:
 
         result = {
             "symbol":     symbol.upper(),
+            "asOf": hist.index[-1].isoformat(),
+            "provider": "Yahoo Finance",
+            "stale": (datetime.now(timezone.utc).date()-hist.index[-1].date()).days > 7,
             "price":      price,
             "open":       _safe_float(latest.get("Open")),
             "high":       _safe_float(latest.get("High")),
@@ -130,7 +150,18 @@ def fetch_quote(symbol: str) -> Optional[dict]:
         return result
     except Exception as exc:
         logger.warning("fetch_quote(%s) failed: %s", ns, exc)
-        return _serve_stale(symbol)
+        return _alternate_quote(symbol)
+
+
+def _history_fallback(ns, timeframe):
+    limits = {"1M": 22, "3M": 66, "1Y": 252}
+    if timeframe not in limits:
+        return []
+    rows = daily_bars(ns)[-limits[timeframe]:]
+    if rows:
+        _save_price_cache(ns, timeframe, rows)
+        return rows
+    return _read_price_cache(ns, timeframe) or []
 
 
 def fetch_history(symbol: str, timeframe: str = "1M") -> list[dict]:
@@ -146,7 +177,9 @@ def fetch_history(symbol: str, timeframe: str = "1M") -> list[dict]:
     try:
         df = yf.download(ns, period=period, interval=interval, auto_adjust=True, progress=False)
         if df.empty:
-            return []
+            return _history_fallback(ns, timeframe)
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
         df = df.dropna(subset=["Close"])
         records = []
         for ts, row in df.iterrows():
@@ -162,11 +195,13 @@ def fetch_history(symbol: str, timeframe: str = "1M") -> list[dict]:
                 "close":  _safe_float(row["Close"]),
                 "volume": _safe_int(row.get("Volume")),
             })
+        if records and timeframe in {"1M", "3M", "1Y"}:
+            _save_price_cache(ns, timeframe, records)
         cache_set(cache_store, cache_key, records)
         return records
     except Exception as exc:
         logger.warning("fetch_history(%s, %s) failed: %s", ns, timeframe, exc)
-        return []
+        return _history_fallback(ns, timeframe)
 
 
 def fetch_index_quotes() -> list[dict]:
@@ -180,6 +215,8 @@ def fetch_index_quotes() -> list[dict]:
             df = yf.download(yf_sym, period="5d", interval="1d", auto_adjust=True, progress=False)
             if df.empty:
                 continue
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
             df = df.dropna(subset=["Close"])
             closes = [_safe_float(v) for v in df["Close"].values]
             price = closes[-1] if closes else None
@@ -218,6 +255,8 @@ def fetch_stocks_list(symbols: list[str]) -> list[dict]:
                     df = raw[ns] if ns in raw.columns.get_level_values(0) else pd.DataFrame()
                 if df is None or (hasattr(df, "empty") and df.empty):
                     continue
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
                 df = df.dropna(subset=["Close"])
                 closes = [_safe_float(v) for v in df["Close"].values[-14:]]
                 price = closes[-1] if closes else None
@@ -241,7 +280,7 @@ def fetch_stocks_list(symbols: list[str]) -> list[dict]:
         return []
 
 
-def _save_price_cache(symbol: str, interval: str, data: dict):
+def _save_price_cache(symbol: str, interval: str, data: dict | list):
     """Persist to DB price_cache asynchronously (best-effort)."""
     try:
         from app.db.session import SessionLocal
@@ -262,20 +301,23 @@ def _save_price_cache(symbol: str, interval: str, data: dict):
         pass
 
 
-def _serve_stale(symbol: str) -> Optional[dict]:
+def _read_price_cache(symbol: str, interval: str):
     """Serve last-known data from price_cache with stale=True flag."""
     try:
         from app.db.session import SessionLocal
         from app.db.models.stock import PriceCache
         db = SessionLocal()
         try:
-            row = db.query(PriceCache).filter_by(symbol=symbol, interval="quote").first()
+            row = db.query(PriceCache).filter_by(symbol=symbol, interval=interval).first()
             if row:
-                data = json.loads(row.payload)
-                data["stale"] = True
-                return data
+                return json.loads(row.payload)
         finally:
             db.close()
     except Exception:
         pass
     return None
+
+
+def _serve_stale(symbol: str) -> Optional[dict]:
+    data = _read_price_cache(symbol, "quote")
+    return {**data, "stale": True} if data else None

@@ -5,7 +5,9 @@ score = P_positive - P_negative  (range -1..+1)
 """
 import logging
 import threading
+from pathlib import Path
 from typing import Optional
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +26,14 @@ def _try_load():
         _load_attempted = True
         try:
             from transformers import pipeline as hf_pipeline
+            model = get_settings().finbert_model
+            local = Path(__file__).resolve().parents[2] / ".cache" / "finbert"
+            if model == MODEL_VERSION and (local / "revision.txt").is_file():
+                model = str(local)
             _pipeline = hf_pipeline(
                 "text-classification",
-                model=MODEL_VERSION,
+                model=model,
+                framework="pt",
                 return_all_scores=True,
                 device=-1,   # CPU
                 truncation=True,
@@ -35,7 +42,7 @@ def _try_load():
             _available = True
             logger.info("FinBERT loaded successfully.")
         except Exception as exc:
-            logger.warning("FinBERT NOT available (%s). Sentiment will be rule-based.", exc)
+            logger.warning("FinBERT NOT available (%s). Articles will remain unscored until FinBERT is available.", exc)
             _available = False
 
 
@@ -71,27 +78,26 @@ def score_texts(texts: list[str]) -> list[dict]:
 
 
 def _neutral() -> dict:
-    return {"label": "neutral", "p_pos": 0.0, "p_neg": 0.0, "p_neu": 1.0, "score": 0.0}
+    return {"unavailable": True, "label": "neutral", "p_pos": 0.0, "p_neg": 0.0, "p_neu": 1.0, "score": 0.0}
 
 
 def score_and_store(articles: list, db) -> list:
     """Score unscored articles, persist to DB, return enriched list."""
     from app.db.models.news import SentimentResult
 
-    unscored = [a for a in articles if not db.query(SentimentResult).filter_by(article_id=a.id).first()]
-    if unscored:
-        texts = [a.title for a in unscored]
-        scored = score_texts(texts)
-        for art, s in zip(unscored, scored):
-            db.add(SentimentResult(
-                article_id=art.id,
-                label=s["label"],
-                p_pos=s["p_pos"],
-                p_neg=s["p_neg"],
-                p_neu=s["p_neu"],
-                score=s["score"],
-                model_version=MODEL_VERSION if is_available() else "rule-based-v0",
-            ))
+    previous = {row.article_id: row for row in db.query(SentimentResult).filter(
+        SentimentResult.article_id.in_([a.id for a in articles])
+    ).all()}
+    unscored = [a for a in articles if a.id not in previous or previous[a.id].model_version != MODEL_VERSION]
+    if unscored and is_available():
+        for article, score in zip(unscored, score_texts([a.title for a in unscored])):
+            if score.get("unavailable"):
+                continue
+            row = previous.get(article.id) or SentimentResult(article_id=article.id)
+            for key, value in score.items():
+                setattr(row, key, value)
+            row.model_version = MODEL_VERSION
+            db.add(row)
         try:
             db.commit()
         except Exception:
@@ -102,6 +108,7 @@ def score_and_store(articles: list, db) -> list:
     for art in articles:
         sr = db.query(SentimentResult).filter_by(article_id=art.id).first()
         art.sentiment = {
+            "available": bool(sr and sr.model_version == "ProsusAI/finbert"),
             "label": sr.label if sr else "neutral",
             "score": float(sr.score) if sr else 0.0,
             "p_pos": float(sr.p_pos) if sr else 0.0,

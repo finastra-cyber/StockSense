@@ -51,6 +51,9 @@ async def portfolio_performance(
         .order_by(EquitySnapshot.snapshot_date.asc())
         .all()
     )
+    # Multiple fills on a day contribute a single closing observation.
+    last_by_day = {snap.snapshot_date.date(): snap for snap in snaps}
+    snaps = list(last_by_day.values())
     metrics = compute_metrics(snaps)
     equity_curve = [
         {
@@ -66,7 +69,7 @@ async def portfolio_performance(
 
     return {
         "equity_curve": equity_curve,
-        "total_return": metrics["total_return"],
+        "total_return": round((live["total_value"]/float(portfolio.initial_capital)-1)*100, 2),
         "sharpe":       metrics["sharpe"],
         "max_drawdown": metrics["max_drawdown"],
     }

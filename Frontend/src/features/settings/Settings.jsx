@@ -1,3 +1,4 @@
+import { TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 
 import { useNavigate } from 'react-router-dom'
@@ -422,7 +423,7 @@ export default function Settings() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
 
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,var(--accent),var(--violet))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: '#fff' }}></div>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,var(--accent),var(--violet))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: '#fff' }}><TrendingUp size={23} aria-hidden="true" /></div>
 
               <div>
 

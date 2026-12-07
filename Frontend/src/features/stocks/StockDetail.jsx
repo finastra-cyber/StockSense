@@ -4,7 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 
 import { Star, ShoppingCart, TrendingUp, TrendingDown, Info } from 'lucide-react'
 
-import { createChart, CrosshairMode } from 'lightweight-charts'
+import { createChart, CrosshairMode, CandlestickSeries, HistogramSeries, LineSeries } from 'lightweight-charts'
 
 import { useDocTitle }     from '../../hooks/useDocTitle.js'
 
@@ -94,7 +94,7 @@ function CandlestickChart({ candles, indicators, show }) {
 
 
 
-    const candleSeries = chart.addCandlestickSeries({
+    const candleSeries = chart.addSeries(CandlestickSeries, {
 
       upColor:   '#10B981', downColor: '#F43F5E',
 
@@ -110,7 +110,7 @@ function CandlestickChart({ candles, indicators, show }) {
 
     // Volume
 
-    const volumeSeries = chart.addHistogramSeries({
+    const volumeSeries = chart.addSeries(HistogramSeries, {
 
       color: 'rgba(99,102,241,0.3)', priceFormat: { type: 'volume' },
 
@@ -172,7 +172,7 @@ function CandlestickChart({ candles, indicators, show }) {
 
       if (!show[key]) return
 
-      const series = chart.addLineSeries({ color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false })
+      const series = chart.addSeries(LineSeries, { color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false })
 
       series.setData(data.map((v, i) => v !== null ? { time: candles[i].time, value: v } : null).filter(Boolean))
 

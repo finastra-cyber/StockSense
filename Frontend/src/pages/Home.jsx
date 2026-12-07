@@ -8,10 +8,10 @@ import "./Home.css"
 import TickerTape from "../components/TickerTape.jsx"
 
 const FEATURES = [
-  { icon: TrendingUp,   title: "Real-time Market Data",       body: "Track live prices, volume and 52-week ranges for 25+ Indian stocks and major indices." },
+  { icon: TrendingUp,   title: "Daily Market Data",       body: "Look up dated NSE quotes and inspect historical daily closes." },
   { icon: BarChart2,    title: "Technical Indicators",        body: "SMA, EMA, RSI and MACD computed from OHLCV data using exact industry formulas." },
   { icon: Newspaper,    title: "FinBERT Sentiment Analysis",  body: "NLP model trained on financial news classifies headlines as positive, neutral, or negative." },
-  { icon: Brain,        title: "AI Buy/Hold/Sell Signals",    body: "ML model combining technical indicators and sentiment outputs probability-weighted signals." },
+  { icon: Brain,        title: "AI Buy/Hold/Sell Signals",    body: "Compare historical neighbours, class votes and walk-forward results for a selected stock." },
   { icon: ShoppingCart, title: "Paper Trading Engine",        body: "Place BUY/SELL orders with virtual capital. Full order validation, zero real risk." },
   { icon: Briefcase,    title: "Portfolio Analytics",         body: "Holdings, P&L, equity curve, Sharpe ratio, max drawdown - real performance metrics." },
 ]
@@ -33,9 +33,9 @@ const INDICATORS = [
 const FAQS = [
   { q: "Is this real money?",             a: "No. FinAstra uses virtual funds only. No real orders are placed and no real money moves." },
   { q: "Is this investment advice?",      a: "No. Every signal is strictly educational. This is a final-year academic project. Consult a SEBI-registered advisor for real decisions." },
-  { q: "Where does the data come from?",  a: "In demo mode, prices are generated deterministically with a seeded random walk. When the backend is connected (VITE_USE_MOCKS=false), data flows from the FastAPI server." },
+  { q: "Where does the data come from?",  a: "The account dashboard uses provider prices. The practice screens use simulated prices." },
   { q: "What is FinBERT?",               a: "FinBERT is a BERT-based NLP model fine-tuned on financial text. It classifies news as positive, neutral or negative and scores from -1 to +1." },
-  { q: "Will my portfolio be saved?",     a: "Yes. Your virtual portfolio, watchlist and transactions persist in localStorage across sessions on the same browser." },
+  { q: "Will my portfolio be saved?",     a: "Your account dashboard saves holdings, watchlist and trades in the database. The separate practice simulator saves its activity in this browser." },
 ]
 
 function FAQItem({ q, a }) {
@@ -247,7 +247,7 @@ export default function Home() {
       <section style={{ ...W, padding: "6rem 1.5rem", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
         <InView>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: "linear-gradient(135deg,#6366F1,#8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", color: "#fff" }}></div>
+            <div style={{ width: 56, height: 56, borderRadius: 16, background: "linear-gradient(135deg,#6366F1,#8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", color: "#fff" }}><TrendingUp size={28} aria-hidden="true" /></div>
             <h2 style={{ fontSize: "clamp(1.7rem,3.5vw,2.4rem)", fontWeight: 800, letterSpacing: "-.03em", color: "var(--tx)" }}>Build your first virtual portfolio today.</h2>
             <p style={{ fontSize: "1rem", color: "var(--tx-2)", maxWidth: "44ch", lineHeight: 1.7 }}>No credit card. No real capital. Just the market and your analysis.</p>
             <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap", justifyContent: "center" }}>

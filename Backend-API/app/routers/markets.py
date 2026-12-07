@@ -88,3 +88,9 @@ async def get_overview(db: Session = Depends(get_db)):
         "losers":  sorted_by_chg[-5:][::-1],
         "most_active": sorted(enriched, key=lambda x: x.get("volume") or 0, reverse=True)[:5],
     }
+
+
+@router.get("/catalog")
+def catalog(db: Session = Depends(get_db)):
+    rows = db.query(Stock).filter_by(exchange="NSE", active=True, is_index=False).order_by(Stock.display_symbol)
+    return [{"symbol": row.display_symbol, "name": row.company_name} for row in rows]

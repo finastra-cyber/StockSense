@@ -55,8 +55,7 @@ class ForgotPasswordRequest(BaseModel):
     email: EmailAddress
 
 
-class ChangePasswordRequest(BaseModel):
-    current_password: str
+class NewPassword(BaseModel):
     new_password: str
 
     @field_validator("new_password")
@@ -67,6 +66,14 @@ class ChangePasswordRequest(BaseModel):
         if len(v) < 8:
             raise ValueError("New password must be at least 8 characters")
         return v
+
+
+class ChangePasswordRequest(NewPassword):
+    current_password: str
+
+
+class ResetPasswordRequest(NewPassword):
+    token: str = Field(min_length=40, max_length=128)
 
 
 class UserOut(BaseModel):

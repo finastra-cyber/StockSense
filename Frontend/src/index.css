@@ -224,3 +224,5 @@ button, input, select, textarea { font-family: inherit; }
 .recharts-cartesian-grid line { stroke: rgba(255,255,255,0.05) !important; }
 html.light .recharts-cartesian-grid line { stroke: rgba(0,0,0,0.06) !important; }
 html.light .recharts-text { fill: #64748B !important; }
+.ticker {position:relative}
+.ticker-example {position:absolute;inset:0 auto 0 0;display:grid;align-items:center;padding:0 .7rem;background:var(--surface);color:var(--tx-2);font-size:.7rem;z-index:1}
